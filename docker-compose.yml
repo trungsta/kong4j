@@ -1,0 +1,21 @@
+# Two gateway nodes sharing one PostgreSQL database.
+# docker compose up --build, then open http://localhost:8002 (user kong_admin).
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: kong, POSTGRES_PASSWORD: kong, POSTGRES_DB: kong}
+    healthcheck: {test: ["CMD", "pg_isready", "-U", "kong"], interval: 2s, retries: 30}
+  gateway-1: &gateway
+    build: .
+    depends_on: {db: {condition: service_healthy}}
+    environment: &env
+      KONG_DATABASE: postgres
+      KONG_PG_HOST: db
+      KONG_PG_PASSWORD: kong
+      KONG_ADMIN_GUI_AUTH: basic-auth
+      KONG_PASSWORD: change-me
+      KONG_ADMIN_TOKEN: change-me-too
+    ports: ["8000:8000", "8443:8443", "8001:8001", "8002:8002"]
+  gateway-2:
+    <<: *gateway
+    ports: ["9000:8000"]

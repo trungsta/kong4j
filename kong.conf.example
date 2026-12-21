@@ -1,0 +1,48 @@
+# kong4j configuration. Every setting can also be given as an environment
+# variable: KONG_<SETTING_IN_UPPER_CASE>, exactly like Kong.
+
+# --- datastore -------------------------------------------------------------
+# embedded : single node, configuration kept in <prefix>/kong4j.db
+# postgres : any number of nodes sharing one PostgreSQL database
+# off      : DB-less, configuration loaded from declarative_config
+database = embedded
+prefix = kong4j-data
+
+#pg_host = 127.0.0.1
+#pg_port = 5432
+#pg_user = kong
+#pg_password =
+#pg_database = kong
+#pg_ssl = off
+#db_update_frequency = 5          # seconds; safety net behind LISTEN/NOTIFY
+#declarative_config = kong.yml    # only with database = off
+
+# --- listeners -------------------------------------------------------------
+proxy_listen = 0.0.0.0:8000, 0.0.0.0:8443 ssl
+admin_listen = 127.0.0.1:8001
+admin_gui_listen = 127.0.0.1:8002
+status_listen = off               # e.g. 0.0.0.0:8100 for /status and /metrics
+
+#ssl_cert = /path/to/default.crt  # served when no SNI matches (self-signed if unset)
+#ssl_cert_key = /path/to/default.key
+#trusted_ips = 10.0.0.0/8         # load balancers whose X-Forwarded-* are trusted
+#real_ip_header = X-Real-IP
+
+# --- who may administer the gateway ------------------------------------------
+# Without any of these the Admin API is open, so keep it on 127.0.0.1.
+#admin_token = change-me                    # Kong-Admin-Token for automation
+#admin_gui_url = https://gateway-admin.example.com
+
+# Password sign-in for the built-in user kong_admin:
+#admin_gui_auth = basic-auth
+#password = change-me
+
+# OpenID Connect sign-in:
+#admin_gui_auth = openid-connect
+#admin_gui_auth_conf = {"issuer":"https://idp.example.com/realms/main","client_id":"kong4j","client_secret":"...","admin_claim":"email","authenticated_groups_claim":["groups"],"role_mapping":{"gateway-admins":"super-admin","auditors":"read-only"}}
+
+# SAML 2.0 sign-in:
+#admin_gui_auth = saml
+#admin_gui_auth_conf = {"issuer":"https://gateway-admin.example.com/auth/saml/metadata","idp_sso_url":"https://idp.example.com/sso","idp_certificate":"MIIC...","groups_attribute":"groups","admins":["alice@example.com"],"role_mapping":{"gateway-admins":"super-admin"}}
+
+log_level = notice

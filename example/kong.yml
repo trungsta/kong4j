@@ -1,0 +1,45 @@
+# The gateway's whole configuration: two services, one route each, and OAuth 2.0 /
+# OpenID Connect in front of both.
+# strip_path is false so the applications see the same path the client asked for.
+_format_version: "3.0"
+
+services:
+  - name: orders
+    url: http://orders-service:8080
+    routes:
+      - name: orders
+        paths: [/orders]
+        strip_path: false
+    plugins:
+      - name: rate-limiting
+        config: {minute: 30}
+
+  - name: users
+    url: http://users-service:8080
+    routes:
+      - name: users
+        paths: [/users]
+        strip_path: false
+
+# A global plugin: every route requires a signed-in caller, and one sign-in covers both applications.
+plugins:
+  - name: openid-connect
+    config:
+      # Read by the gateway inside the compose network. Keycloak answers with the
+      # http://localhost:8180 addresses browsers need (see KC_HOSTNAME in docker-compose.yml).
+      issuer: http://keycloak:8080/realms/demo
+      client_id: [kong4j]
+      client_secret: [kong4j-demo-secret]   # a demo value, matching keycloak/demo-realm.json
+      scopes: [openid, profile, email]
+      auth_methods:
+        - authorization_code   # browsers are sent to Keycloak to sign in
+        - session              # ...and then keep a sealed session cookie
+        - refresh_token
+        - bearer               # API clients send "Authorization: Bearer <access token>"
+        - client_credentials   # or their client id and secret as Basic credentials
+      login_action: redirect   # after signing in, go back to the address first asked for
+      logout_uri_suffix: /logout
+      # .../logout clears the gateway session, then sends the browser to Keycloak to end its session too.
+      # The applications do no OAuth themselves; they are told who is calling.
+      upstream_headers_claims: [preferred_username, email]
+      upstream_headers_names: [X-User-Name, X-User-Email]

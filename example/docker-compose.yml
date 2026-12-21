@@ -1,0 +1,36 @@
+# kong4j in front of two Spring Boot 4 applications, signing callers in through Keycloak.
+#   docker compose up --build
+#   open http://localhost:8000/orders or http://localhost:8000/users and sign in as alice / alice
+# Only the gateway is published; the applications are reachable through it alone.
+services:
+  gateway:
+    build: ..
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /etc/kong4j/kong.yml
+    volumes: ["./kong.yml:/etc/kong4j/kong.yml:ro"]
+    ports:
+      - "8000:8000"             # proxy
+      - "127.0.0.1:8001:8001"   # Admin API (no authentication, so this machine only)
+      - "127.0.0.1:8002:8002"   # admin UI
+    depends_on: [orders-service, users-service, keycloak]
+
+  # The OAuth 2.0 / OpenID Connect provider, with the "demo" realm imported at start.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # Browsers reach Keycloak at localhost:8180, the gateway at keycloak:8080.
+      # Tokens always name the first as their issuer; the second is allowed for server-to-server calls.
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+    volumes: ["./keycloak/demo-realm.json:/opt/keycloak/data/import/demo-realm.json:ro"]
+    ports: ["8180:8080"]
+
+  orders-service:
+    build: ./orders-service
+
+  users-service:
+    build: ./users-service
