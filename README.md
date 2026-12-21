@@ -1,17 +1,16 @@
 # kong4j
 
-A Java rewrite of kong: an API gateway that speaks the Kong
-Gateway 3.x Admin API, with a built-in admin UI, OpenID Connect and SAML single
-sign-on, and a datastore that is either embedded (one node) or PostgreSQL (many
-nodes).
+A Java implementation of kong: mirroring the Kong
+Gateway 3.x Admin API, with a built-in admin UI, OpenID Connect, SAML single
+sign-on, and a datastore that is either embedded (one node) or PostgreSQL (distrubuted/HA deployment).
 
     clients ──► :8000 / :8443  proxy      routes → plugins → services → upstreams
     admins  ──► :8001          Admin API  Kong-compatible REST
             ──► :8002          admin UI   (Admin API under /api, sign-in under /auth)
 
 It needs Java 21 or newer and nothing else: the HTTP server, HTTP client, TLS,
-XML signatures and virtual threads all come from the JDK. The only libraries
-are the PostgreSQL driver and SnakeYAML, both in `lib/`.
+XML signatures and virtual threads all come from the JDK. Keeps dependencies and binaries extreamly small.  The only libraries
+are the PostgreSQL driver and SnakeYAML, both in `lib/ - thats it.
 
 ## Run it
 
