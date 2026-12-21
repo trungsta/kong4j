@@ -1,12 +1,12 @@
 # kong4j
 
-A Java rewrite of kong what speaks the Kong
+A Java rewrite of kong: an API gateway that speaks the Kong
 Gateway 3.x Admin API, with a built-in admin UI, OpenID Connect and SAML single
 sign-on, and a datastore that is either embedded (one node) or PostgreSQL (many
 nodes).
 
     clients ──► :8000 / :8443  proxy      routes → plugins → services → upstreams
-    admins  ──► :8001          Admin API  Kong-compatible REST API
+    admins  ──► :8001          Admin API  Kong-compatible REST
             ──► :8002          admin UI   (Admin API under /api, sign-in under /auth)
 
 It needs Java 21 or newer and nothing else: the HTTP server, HTTP client, TLS,
@@ -37,7 +37,7 @@ Other commands: `kong4j config db_import kong.yml`, `kong4j config db_export`,
 
 ## Configuration
 
-The same settings as kong, with Kong's names, from a file
+The same settings as kongish, with Kong's names, from a file
 (`kong4j start -c kong.conf`, see `kong.conf.example`) or `KONG_*` environment
 variables.
 
@@ -60,7 +60,7 @@ warning if you expose it without authentication.
 
 ## Single sign-on
 
-Identical to kong in configuration and behaviour.
+Identical to kongish in configuration and behaviour.
 
 **Admin UI and Admin API.** `admin_gui_auth` is `basic-auth`, `openid-connect`
 or `saml`:
@@ -87,9 +87,9 @@ and runs the browser login (authorization code + PKCE) with a session cookie.
 The `saml` plugin signs visitors in through a SAML 2.0 IdP;
 `assertion_consumer_path` is relative to the route.
 
-## How it differs from kong
+## How it differs from kongish
 
-| | kong (lua) | kong4j (Java) |
+| | kongish (Go) | kong4j (Java) |
 |---|---|---|
 | Inbound protocols | HTTP/1.1, HTTP/2, WebSocket | HTTP/1.1 only (the JDK server has no HTTP/2 or WebSocket upgrade) |
 | Throughput, same 4-vCPU VM, load generator and upstream on the same machine | about 27,000 requests/s | about 12,000 requests/s |
@@ -104,7 +104,8 @@ bodies, 18 plugins, router ordering, load balancing and health checks, the same
 admin UI, and the same list of things that are not implemented (stream
 proxying, the expressions router, Lua and other Kong plugins, workspaces beyond
 `default`, consumer groups, hybrid mode, `rate-limiting` with `policy: cluster`,
-`key_in_body`, request body rewriting, vault resolution).
+`key_in_body`, request body rewriting, vault resolution). See kongish's README
+for that list in full.
 
 On throughput: the JDK's built-in server and client are convenient but not
 fast. If this matters more than having no dependencies, put the proxy on Netty
