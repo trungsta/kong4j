@@ -108,9 +108,7 @@ proxying, the expressions router, Lua and other Kong plugins, workspaces beyond
 for that list in full.
 
 On throughput: the JDK's built-in server and client are convenient but not
-fast. If this matters more than having no dependencies, put the proxy on Netty
-or Jetty; the plugin, router and balancer code does not depend on the server.
-Nodes are stateless either way, so you can also scale out behind a load
+fast. Putting the proxy on Netty should make this significantly faster
 balancer with `database = postgres`.
 
 ## How this was checked
