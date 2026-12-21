@@ -89,7 +89,7 @@ The `saml` plugin signs visitors in through a SAML 2.0 IdP;
 
 ## How it differs from kong
 
-| | kong (Go) | kong4j (Java) |
+| | kong (Lua) | kong4j (Java) |
 |---|---|---|
 | Inbound protocols | HTTP/1.1, HTTP/2, WebSocket | HTTP/1.1 only (the JDK server has no HTTP/2 or WebSocket upgrade) |
 | Throughput, same 4-vCPU VM, load generator and upstream on the same machine | about 27,000 requests/s | about 12,000 requests/s |
